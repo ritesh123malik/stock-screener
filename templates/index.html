@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Market Screener Pro</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #2563eb;       /* Modern Blue */
+            --primary-hover: #1d4ed8;
+            --bg-body: #f1f5f9;       /* Light Slate Gray */
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-sub: #64748b;
+            --border: #e2e8f0;
+            --success-bg: #dcfce7;
+            --success-text: #166534;
+            --danger-bg: #fee2e2;
+            --danger-text: #991b1b;
+        }
+
+        * { box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- Header Section --- */
+        .header-container {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .subtitle { font-size: 0.9rem; color: var(--text-sub); font-weight: 400; }
+
+        /* --- Controls & Search --- */
+        .controls {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+            max-width: 1200px;
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            flex-grow: 1;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 20px;
+            padding-left: 45px; /* Space for icon */
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-sub);
+        }
+
+        .btn-sync {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+            white-space: nowrap;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
+        }
+
+        .btn-sync:hover { background-color: var(--primary-hover); }
+
+        /* --- Table Card --- */
+        .table-container {
+            background: var(--bg-card);
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 1200px;
+            overflow: hidden; /* Clips corners */
+            border: 1px solid var(--border);
+        }
+
+        .table-wrapper {
+            max-height: 75vh; /* Scrollable height */
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        thead {
+            position: sticky;
+            top: 0;
+            background-color: #f8fafc;
+            z-index: 10;
+        }
+
+        th {
+            padding: 16px 24px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+            color: var(--text-sub);
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.95rem;
+            vertical-align: middle;
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background-color: #f8fafc; }
+
+        /* --- Badges & Text Styles --- */
+        .symbol { font-weight: 700; color: var(--text-main); }
+        .company-name { color: var(--text-sub); font-size: 0.9rem; }
+        .price { font-weight: 600; font-family: 'Courier New', monospace; letter-spacing: -0.5px; }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 9999px; /* Pill shape */
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-high { background-color: var(--success-bg); color: var(--success-text); }
+        .badge-low { background-color: var(--danger-bg); color: var(--danger-text); }
+        
+        .timestamp {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        /* --- Loading Overlay --- */
+        #loadingOverlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            display: none;
+            justify-content: center; align-items: center; flex-direction: column;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+        
+        .spinner {
+            width: 50px; height: 50px;
+            border: 5px solid #e2e8f0; border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+    </style>
+</head>
+<body>
+
+    <div id="loadingOverlay">
+        <div class="spinner"></div>
+        <h3 style="margin-top: 20px; color: var(--text-main);">Syncing Market Data...</h3>
+        <p style="color: var(--text-sub);">This may take a few minutes for 2000+ stocks.</p>
+    </div>
+
+    <div class="header-container">
+        <div>
+            <h1>📈 Market Screener <span style="font-size: 0.5em; background:var(--primary); color:white; padding:2px 8px; border-radius:6px; vertical-align:middle; margin-left:10px;">PRO</span></h1>
+            <div class="subtitle">Real-time 52-Week High/Low tracking for NSE & BSE</div>
+        </div>
+        <button class="btn-sync" onclick="syncData()">
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+            Sync Data
+        </button>
+    </div>
+
+    <div class="controls">
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchInput" placeholder="Search symbol (e.g. RELIANCE, TATAMOTORS)..." onkeyup="searchStocks()">
+        </div>
+    </div>
+
+    <div class="table-container">
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Symbol</th>
+                        <th>Current Price</th>
+                        <th>52-W High</th>
+                        <th>52-W Low</th>
+                        <th>Last Updated</th>
+                    </tr>
+                </thead>
+                <tbody id="stockTable">
+                    {% for stock in stocks %}
+                    <tr>
+                        <td>
+                            <div class="symbol">{{ stock[0] }}</div>
+                            <div class="company-name">{{ stock[1] }}</div>
+                        </td>
+                        <td class="price">₹{{ stock[2] }}</td>
+                        <td><span class="badge badge-high">{{ stock[3] }}</span></td>
+                        <td><span class="badge badge-low">{{ stock[4] }}</span></td>
+                        <td class="timestamp">{{ stock[5] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function syncData() {
+            // Show loading overlay
+            document.getElementById('loadingOverlay').style.display = 'flex';
+            
+            fetch('/sync', { method: 'POST' })
+                .then(response => {
+                    if (!response.ok) throw new Error("Sync Failed");
+                    return response.json();
+                })
+                .then(data => {
+                    // Alert user but keep overlay until page reloads to show fresh data
+                    console.log("Sync started...");
+                    // Reload after 5 seconds automatically to check progress
+                    setTimeout(() => window.location.reload(), 5000);
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert("Sync Error: " + err);
+                    document.getElementById('loadingOverlay').style.display = 'none';
+                });
+        }
+
+        function searchStocks() {
+            let query = document.getElementById('searchInput').value;
+            fetch(`/search?q=${query}`)
+                .then(response => response.json())
+                .then(data => {
+                    let tableBody = document.getElementById('stockTable');
+                    tableBody.innerHTML = '';
+                    
+                    if(data.length === 0) {
+                        tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:2rem;">No stocks found matching "' + query + '"</td></tr>';
+                        return;
+                    }
+
+                    data.forEach(stock => {
+                        let row = `<tr>
+                            <td>
+                                <div class="symbol">${stock[0]}</div>
+                                <div class="company-name">${stock[1]}</div>
+                            </td>
+                            <td class="price">₹${stock[2]}</td>
+                            <td><span class="badge badge-high">${stock[3]}</span></td>
+                            <td><span class="badge badge-low">${stock[4]}</span></td>
+                            <td class="timestamp">${stock[5]}</td>
+                        </tr>`;
+                        tableBody.innerHTML += row;
+                    });
+                });
+        }
+    </script>
+</body>
+</html>
